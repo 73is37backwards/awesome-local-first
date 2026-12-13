@@ -30,3 +30,10 @@ for src in parser.scripts:
     assert (ROOT / "dist" / src.removeprefix("/awesome-local-first/")).is_file(), f"Missing asset: {src}"
 assert (ROOT / "dist/favicon.svg").is_file()
 print(f"Verified {len(parser.ids)} generated entries and local assets")
+
+for entry in data["entries"]:
+    page = ROOT / "dist/projects" / entry["id"] / "index.html"
+    assert page.is_file(), f"Missing detail page: {entry['id']}"
+    assert entry["name"] in page.read_text(encoding="utf-8") or "&" in entry["name"], entry["id"]
+assert (ROOT / "dist/compare/index.html").is_file(), "Comparison page missing"
+print("Verified all static detail routes and comparison route")

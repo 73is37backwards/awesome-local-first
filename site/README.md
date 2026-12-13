@@ -1,10 +1,9 @@
-# Web catalogue v0.1.0
+# Web catalogue v0.2.0
 
 Static Astro site. The sole source of catalogue data is ../data/entries.json.
 All entries are rendered to HTML at build time; search and filters work locally
 in the browser. English/Russian and light/dark preferences are stored on device.
-No account, analytics, CDN fonts or backend. Offline caching and comparison UI
-are future milestones.
+No account, analytics, CDN fonts or backend. Version 0.2.0 adds static project pages, related projects, relevance and recent-activity sorting, local favorites, and shareable comparison of up to four projects. Offline caching remains a future milestone.
 
 ## Development
 
