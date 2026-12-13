@@ -1,0 +1,64 @@
+---
+import Discovery from '../layouts/Discovery.astro';
+---
+<Discovery title="Local collections">
+<p class="kicker" data-en="LOCAL WORKSPACE" data-ru="ЛОКАЛЬНОЕ ПРОСТРАНСТВО">LOCAL WORKSPACE</p>
+<h1 data-en="Your collections." data-ru="Твои коллекции.">Your collections.</h1>
+<p class="detail-description" data-en="Organize projects on this device. No account or synchronization. Export a backup before clearing browser data." data-ru="Организуй проекты на этом устройстве. Без аккаунта и синхронизации. Перед очисткой данных браузера сохрани резервную копию.">Organize projects on this device. No account or synchronization. Export a backup before clearing browser data.</p>
+<div class="collection-panel">
+ <form id="create-collection"><label for="collection-name" data-en="New collection" data-ru="Новая коллекция">New collection</label><div class="discovery-tools"><input id="collection-name" required maxlength="80"/><button type="submit" data-en="Create" data-ru="Создать">Create</button></div></form>
+ <div class="discovery-tools"><button id="export-backup" type="button" data-en="Export backup" data-ru="Экспорт копии">Export backup</button><label class="file-label"><span data-en="Import and merge backup" data-ru="Импорт и объединение">Import and merge backup</span><input id="import-backup" type="file" accept=".json,application/json"/></label></div>
+ <p id="collection-feedback" role="status" aria-live="polite"></p>
+</div>
+<section class="related"><h2 data-en="Saved projects" data-ru="Избранное">Saved projects</h2><ul id="favorites-list"></ul></section>
+<div id="collection-list"></div>
+<noscript><p>JavaScript is required to manage local collections.</p></noscript>
+<script>
+import catalogue from '../../../data/entries.json';
+import {validateBackup,mergeBackups,cleanName} from '../lib/collections.mjs';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const byId=(id:string)=>document.getElementById(id)!;
+const entries=[...catalogue.entries].sort((a,b)=>a.name.localeCompare(b.name));
+const known=new Map(entries.map(e=>[e.id,e.name]));
+const ru=()=>document.documentElement.lang==='ru';
+const say=(en:string,rus:string)=>{byId('collection-feedback').textContent=ru()?rus:en};
+let state:{schema:number,favorites:string[],collections:{name:string,ids:string[]}[]}={schema:1,favorites:[],collections:[]};
+let readable=true;
+try{state=validateBackup({schema:1,favorites:JSON.parse(localStorage.getItem('alf:favorites')||'[]'),collections:JSON.parse(localStorage.getItem('alf:collections')||'[]')})}catch{readable=false;say('Local storage could not be read. Changes are disabled to protect existing data.','Не удалось прочитать локальные данные. Изменения отключены для их защиты.')}
+function persist(next:typeof state){
+ if(!readable)return false;
+ try{
+  next=validateBackup(next);
+  const previous=localStorage.getItem('alf:collections');
+  localStorage.setItem('alf:collections',JSON.stringify(next.collections));
+  try{localStorage.setItem('alf:favorites',JSON.stringify(next.favorites))}catch(e){try{if(previous===null)localStorage.removeItem('alf:collections');else localStorage.setItem('alf:collections',previous)}catch{}throw e}
+  state=next;return true;
+ }catch{say('Could not save: invalid data or storage full.','Не удалось сохранить: неверные данные или хранилище переполнено.');return false}
+}
+function node(tag:string,text?:string){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+function button(label:string,fn:()=>void){const b=node('button',label) as HTMLButtonElement;b.type='button';b.disabled=!readable;b.addEventListener('click',fn);return b}
+function project(id:string){const name=known.get(id);if(!name)return node('span',id+(ru()?' (нет в каталоге)':' (not in catalogue)'));const a=node('a',name) as HTMLAnchorElement;a.href=base+'/projects/'+encodeURIComponent(id)+'/';return a}
+function change(name:string,action:(c:{name:string,ids:string[]})=>void){const next=structuredClone(state);const c=next.collections.find(c=>c.name===name);if(!c)return;action(c);if(persist(next))render()}
+function render(){
+ const favorites=byId('favorites-list');favorites.replaceChildren();
+ for(const id of state.favorites){const li=node('li');li.append(project(id),button(ru()?'Убрать':'Remove',()=>{const next=structuredClone(state);next.favorites=next.favorites.filter(x=>x!==id);if(persist(next))render()}));favorites.append(li)}
+ if(!state.favorites.length)favorites.append(node('li',ru()?'Нет избранных проектов':'No saved projects'));
+ const root=byId('collection-list');root.replaceChildren();
+ for(const c of state.collections){
+  const panel=node('section');panel.className='collection-panel related';const title=node('h2',c.name);panel.append(title);
+  const tools=node('div');tools.className='discovery-tools';const input=node('input') as HTMLInputElement;input.value=c.name;input.maxLength=80;input.setAttribute('aria-label',ru()?'Название коллекции':'Collection name');input.disabled=!readable;
+  tools.append(input,button(ru()?'Переименовать':'Rename',()=>{try{const name=cleanName(input.value);if(state.collections.some(x=>x.name===name&&x.name!==c.name))throw Error();change(c.name,x=>x.name=name)}catch{say('Invalid or duplicate name.','Неверное или повторяющееся имя.')}}),button(ru()?'Удалить коллекцию':'Delete collection',()=>{if(!confirm(ru()?'Удалить коллекцию?':'Delete collection?'))return;const next=structuredClone(state);next.collections=next.collections.filter(x=>x.name!==c.name);if(persist(next))render()}));panel.append(tools);
+  const picker=node('select') as HTMLSelectElement;picker.setAttribute('aria-label',ru()?'Добавить проект':'Add project');picker.add(new Option(ru()?'Выбери проект':'Select project',''));for(const e of entries)if(!c.ids.includes(e.id))picker.add(new Option(e.name,e.id));picker.disabled=!readable;
+  const add=node('div');add.className='discovery-tools';add.append(picker,button(ru()?'Добавить':'Add',()=>{if(picker.value)change(c.name,x=>x.ids.push(picker.value))}),button(ru()?'Добавить избранное':'Add favorites',()=>change(c.name,x=>x.ids=[...new Set([...x.ids,...state.favorites])])));panel.append(add);
+  const list=node('ul');for(const id of c.ids){const li=node('li');li.append(project(id),button(ru()?'Убрать':'Remove',()=>change(c.name,x=>x.ids=x.ids.filter(v=>v!==id))));list.append(li)}panel.append(list);root.append(panel);
+ }
+ (byId('create-collection').querySelector('button') as HTMLButtonElement).disabled=!readable;
+ (byId('import-backup') as HTMLInputElement).disabled=!readable;
+ (byId('export-backup') as HTMLButtonElement).disabled=!readable;
+}
+byId('create-collection').addEventListener('submit',e=>{e.preventDefault();const input=byId('collection-name') as HTMLInputElement;try{const name=cleanName(input.value);if(state.collections.some(c=>c.name===name))throw Error();const next=structuredClone(state);next.collections.push({name,ids:[]});if(persist(next)){input.value='';render()}}catch{say('Invalid or duplicate name.','Неверное или повторяющееся имя.')}});
+byId('export-backup').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=node('a') as HTMLAnchorElement;a.href=url;a.download='awesome-local-first-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+byId('import-backup').addEventListener('change',async e=>{const input=e.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw Error();const next=mergeBackups(state,JSON.parse(await file.text()));if(persist(next)){render();say('Backup merged.','Копия объединена.')}}catch{say('Invalid or oversized backup; no changes made.','Неверная или слишком большая копия; данные не изменены.')}finally{input.value=''}});
+document.addEventListener('alf:language',render);window.addEventListener('storage',e=>{if(e.key==='alf:collections'||e.key==='alf:favorites')location.reload()});render();
+</script>
+</Discovery>

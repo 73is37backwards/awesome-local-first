@@ -37,3 +37,22 @@ for entry in data["entries"]:
     assert entry["name"] in page.read_text(encoding="utf-8") or "&" in entry["name"], entry["id"]
 assert (ROOT / "dist/compare/index.html").is_file(), "Comparison page missing"
 print("Verified all static detail routes and comparison route")
+
+import hashlib
+from urllib.parse import unquote
+inventory = json.loads((ROOT / "dist/precache.json").read_text(encoding="utf-8"))
+base = "/awesome-local-first/"
+assert base in inventory["urls"]
+for entry in data["entries"]:
+    assert base + "projects/" + entry["id"] + "/" in inventory["urls"]
+for route in ("compare/", "collections/", "offline.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"):
+    assert base + route in inventory["urls"], route
+for url, digest in inventory["urls"].items():
+    assert url.startswith(base)
+    rel = unquote(url[len(base):])
+    path = ROOT / "dist" / (rel + "index.html" if not rel or rel.endswith("/") else rel)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, url
+manifest = json.loads((ROOT / "dist/manifest.webmanifest").read_text(encoding="utf-8"))
+assert manifest["scope"] == manifest["start_url"] == base
+assert inventory["version"] in (ROOT / "dist/sw.js").read_text(encoding="utf-8")
+print("Verified PWA cache inventory and manifest")

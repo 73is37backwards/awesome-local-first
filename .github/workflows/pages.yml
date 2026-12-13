@@ -37,11 +37,16 @@ jobs:
       - name: Install web dependencies
         working-directory: site
         run: npm install --no-audit --no-fund
+      - name: Test local collections
+        working-directory: site
+        run: npm test
       - name: Build catalogue
         working-directory: site
         run: npm run build
       - name: Verify generated catalogue
-        run: python site/check_build.py
+        run: |
+          python site/check_build.py
+          node --check site/dist/sw.js
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
