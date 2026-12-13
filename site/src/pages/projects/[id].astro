@@ -13,7 +13,7 @@ const pushed=('github' in e&&e.github?.pushed_at)?e.github.pushed_at.slice(0,10)
 ---
 <Discovery title={e.name} description={e.description.en}>
 <a href={base+'/#catalogue'} data-en="← Catalogue" data-ru="← Каталог">← Catalogue</a>
-<p class="kicker" data-en={cat?.en} data-ru={cat?.ru}>{cat?.en}</p>
+<p class="kicker"><a href={base+"/categories/"+e.category+"/"} data-en={cat?.en} data-ru={cat?.ru}>{cat?.en}</a></p>
 <h1>{e.name}</h1><p class="detail-description" data-en={e.description.en} data-ru={e.description.ru}>{e.description.en}</p>
 <div class="actions"><a class="primary" href={safe(e.url)} data-en="Open project ↗" data-ru="Открыть проект ↗">Open project ↗</a><a class="secondary" href={safe(e.source)} data-en="Evidence ↗" data-ru="Источник ↗">Evidence ↗</a><a class="secondary" href={base+'/compare/?ids='+encodeURIComponent(e.id)} data-en="Compare →" data-ru="Сравнить →">Compare →</a></div>
 <dl class="detail-grid"><div><dt data-en="Status" data-ru="Статус">Status</dt><dd data-en={e.status} data-ru={status[e.status]||e.status}>{e.status}</dd></div><div><dt>CRDT</dt><dd data-en={e.crdt} data-ru={crdt[e.crdt]||e.crdt}>{e.crdt}</dd></div><div><dt data-en="License" data-ru="Лицензия">License</dt><dd>{e.license}</dd></div><div><dt data-en="Synchronization" data-ru="Синхронизация">Synchronization</dt><dd data-en={e.sync.en} data-ru={e.sync.ru}>{e.sync.en}</dd></div><div><dt data-en="Last recorded GitHub push" data-ru="Последний зафиксированный push">Last recorded GitHub push</dt><dd>{pushed||<span data-en="Unknown" data-ru="Неизвестно">Unknown</span>}</dd></div><div><dt data-en="Lifecycle stage" data-ru="Стадия развития">Lifecycle stage</dt><dd data-en={e.stage} data-ru={status[e.stage]||e.stage}>{e.stage}</dd></div></dl>

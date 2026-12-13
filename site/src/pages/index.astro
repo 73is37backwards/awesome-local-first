@@ -21,6 +21,7 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 <meta name="description" content="A curated bilingual catalogue of local-first and offline-first software. Explore databases, sync engines, CRDTs and applications." />
 <meta name="theme-color" content="#101613" />
 <title>Awesome Local-First — Explore the ecosystem</title>
+<meta property="og:title" content="Awesome Local-First"/><meta property="og:description" content="Discover local-first and offline-first software."/><meta property="og:type" content="website"/><meta property="og:url" content={Astro.url.href}/><link rel="sitemap" href={base+"/sitemap.xml"}/>
 <link rel="canonical" href={'https://onmaynec.github.io'+base+'/'} />
 <link rel="icon" href={base+'/favicon.svg'} type="image/svg+xml" />
 <link rel="manifest" href={base+'/manifest.webmanifest'}/><link rel="apple-touch-icon" href={base+'/icon-192.png'}/></head>
@@ -28,7 +29,7 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 <a class="skip" href="#catalogue" data-en="Skip to catalogue" data-ru="К каталогу">Skip to catalogue</a>
 <header class="top"><div class="shell top-inner">
 <a class="brand" href={base+'/'}><span class="mark" aria-hidden="true">◇</span> Awesome<span class="accent">Local-First</span></a>
-<nav aria-label="Site navigation"><a href="#catalogue" data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={base+'/collections/'} data-en="Collections" data-ru="Коллекции">Collections</a><a href={repo}>GitHub ↗</a></nav>
+<nav aria-label="Site navigation"><a href="#catalogue" data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+"/categories/"} data-en="Categories" data-ru="Категории">Categories</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={base+'/collections/'} data-en="Collections" data-ru="Коллекции">Collections</a><a href={repo}>GitHub ↗</a></nav>
 <div class="tools"><button id="language" type="button" aria-label="Switch language">RU</button><button id="theme" type="button" aria-label="Switch theme">☼</button></div>
 </div></header>
 <main class="shell"><OfflineStatus/>
@@ -41,8 +42,9 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 </section>
 <section id="catalogue" class="catalogue">
 <div class="section-head"><div><p class="kicker" data-en="DISCOVER" data-ru="ИССЛЕДУЙ">DISCOVER</p><h2 data-en="Explore the catalogue" data-ru="Каталог технологий">Explore the catalogue</h2></div><span id="results" aria-live="polite">{entries.length} / {entries.length}</span></div>
+<div class="category-shortcuts"><a href={base+'/categories/'} class="secondary" data-en="Browse all categories →" data-ru="Все категории →">Browse all categories →</a>{categories.map(c=><a href={base+'/categories/'+c.id+'/'}><span data-en={c.en} data-ru={c.ru}>{c.en}</span> <small>{entries.filter(e=>e.category===c.id).length}</small></a>)}</div>
 <div class="filters" role="search">
-<label class="search"><span data-en="Search" data-ru="Поиск">Search</span><input id="search" type="search" placeholder="Name, description, technology…" autocomplete="off"/></label>
+<label class="search"><span data-en="Search" data-ru="Поиск">Search</span><input id="search" type="search" maxlength="300" placeholder="Name, description, technology…" autocomplete="off"/></label>
 <label><span data-en="Category" data-ru="Категория">Category</span><select id="category"><option value="" data-en="All categories" data-ru="Все категории">All categories</option>{categories.map(c=><option value={c.id} data-en={c.en} data-ru={c.ru}>{c.en}</option>)}</select></label>
 <label><span data-en="Status" data-ru="Статус">Status</span><select id="status"><option value="" data-en="All statuses" data-ru="Все статусы">All statuses</option>{statuses.map(s=><option value={s} data-en={s} data-ru={statusLabels[s]||s}>{s}</option>)}</select></label>
 <label><span>CRDT</span><select id="crdt"><option value="" data-en="Any" data-ru="Любой">Any</option>{Object.entries(crdtLabels).map(([k,v])=><option value={k} data-en={k} data-ru={v}>{k}</option>)}</select></label>
@@ -51,6 +53,7 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 <button id="reset" type="button" data-en="Reset" data-ru="Сбросить">Reset</button>
 </div>
 <div class="discovery-tools"><button id="favorites" type="button" aria-pressed="false"><span data-en="★ Saved only" data-ru="★ Избранное">★ Saved only</span> <span id="saved-count">0</span></button><a id="compare-link" class="secondary" href={base+'/compare/'}><span data-en="Compare projects" data-ru="Сравнить проекты">Compare projects</span> <span id="compare-count">0/4</span> ↗</a><button id="clear-compare" type="button" data-en="Clear selection" data-ru="Очистить выбор">Clear selection</button><span id="selection-note" role="status" aria-live="polite"></span></div>
+<div class="discovery-tools export-tools"><button id="copy-filters" type="button" data-en="Copy search link" data-ru="Копировать ссылку на поиск">Copy search link</button><button id="export-json" type="button">JSON ↓</button><button id="export-csv" type="button">CSV ↓</button><span id="export-note" role="status" aria-live="polite"></span></div>
 <noscript><p>JavaScript enables filters and language switching; all entries remain readable. <a href={repo+'/blob/main/README.ru.md'}>Русская версия</a>.</p></noscript>
 <div id="empty" hidden><h3 data-en="No matching projects" data-ru="Проекты не найдены">No matching projects</h3><p data-en="Try changing the filters or search." data-ru="Попробуй изменить поиск или фильтры.">Try changing the filters or search.</p></div>
 <div class="cards" id="cards">
@@ -66,8 +69,10 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 </section>
 <aside class="note"><h2 data-en="Built for open discovery." data-ru="Открытый каталог.">Built for open discovery.</h2><p data-en="Status is a maintenance signal, not a quality rating. Sync metadata is not a guarantee of full offline operation. Every entry links to its evidence." data-ru="Статус отражает активность, а не качество. Модель синхронизации не гарантирует полноценную офлайн-работу. Каждая запись ссылается на источник.">Status is a maintenance signal, not a quality rating. Sync metadata is not a guarantee of full offline operation. Every entry links to its evidence.</p><a href={repo+'/blob/main/CONTRIBUTING.md'} data-en="How to contribute ↗" data-ru="Как помочь проекту ↗">How to contribute ↗</a></aside>
 </main>
-<footer class="shell footer"><span>Awesome Local-First · v0.3.0 · CC0</span><a href={repo}>Onmaynec / GitHub ↗</a></footer>
+<footer class="shell footer"><span>Awesome Local-First · v0.4.0 · CC0</span><a href={repo}>Onmaynec / GitHub ↗</a></footer>
 <script>
+import catalogue from '../../../data/entries.json';
+import {readFilters,filterParams,csvCatalogue} from '../lib/publish.mjs';
 const byId = (id:string) => document.getElementById(id)!;
 const search = byId('search') as HTMLInputElement;
 const selects = ['category','status','crdt','license'].map(id=>byId(id) as HTMLSelectElement);
@@ -80,6 +85,33 @@ function loadSet(key:string,limit=Infinity){try{const v=JSON.parse(read(key)||'[
 const favorites=loadSet('favorites'), chosen=loadSet('comparison',4);
 let favoritesOnly=false;
 const sort=byId('sort') as HTMLSelectElement;
+const filterKeys=['category','status','crdt','license','sort'];
+const choices=Object.fromEntries([...selects,sort].map(el=>[el.id,[...el.options].map(o=>o.value)]));
+function restoreFilters(){
+  const state=readFilters(location.search,choices);
+  search.value=state.q||'';
+  for(const el of selects)el.value=state[el.id]||'';
+  sort.value=state.sort||'name';
+}
+function publicQuery(){
+  return filterParams({q:search.value,...Object.fromEntries([...selects,sort].map(el=>[el.id,el.value]))},choices);
+}
+function storePublicQuery(){
+  const u=new URL(location.href);
+  for(const k of ['q',...filterKeys])u.searchParams.delete(k);
+  for(const [k,v] of publicQuery())u.searchParams.set(k,v);
+  if(u.href!==location.href)history.replaceState(null,'',u);
+}
+function feedback(en:string,ru:string){byId('export-note').textContent=lang==='ru'?ru:en}
+function exportVisible(format:'json'|'csv'){
+  const byEntry=new Map(catalogue.entries.map(e=>[e.id,e]));
+  const selected=[...byId('cards').querySelectorAll<HTMLElement>('[data-entry]:not([hidden])')].map(c=>byEntry.get(c.dataset.entry!)!).filter(Boolean);
+  const content=format==='json'?JSON.stringify({schema:1,language:lang,entries:selected,categories:catalogue.categories},null,2):csvCatalogue(selected,catalogue.categories,lang);
+  const url=URL.createObjectURL(new Blob([content],{type:format==='json'?'application/json;charset=utf-8':'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='awesome-local-first.'+format;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  feedback('Exported '+selected.length+' entries','Экспортировано записей: '+selected.length);
+}
+restoreFilters();
 function normalize(s:string){return s.normalize('NFKC').toLowerCase().replace(/ё/g,'е')}
 function words(){return normalize(search.value).trim().split(/\s+/).filter(Boolean)}
 function score(c:HTMLElement,tokens:string[]){const name=normalize(c.dataset.name||''),hay=normalize(c.dataset.search||'');return tokens.reduce((sum,w)=>sum+(name===w?100:name.startsWith(w)?30:name.includes(w)?15:hay.includes(w)?1:0),0)}
@@ -96,8 +128,11 @@ function filter(){
   for(const card of ordered){
     const match=tokens.every(w=>normalize(card.dataset.search||'').includes(w))&&selects.every(s=>!s.value||card.dataset[s.id]===s.value)&&(!favoritesOnly||favorites.has(card.dataset.entry!));
     card.hidden=!match;if(match)count++;
-    grid.append(card);
   }
+  const focused=document.activeElement;
+  for(let i=0;i<ordered.length;i++){if(grid.children[i]!==ordered[i])grid.insertBefore(ordered[i],grid.children[i]||null);}
+  if(focused instanceof HTMLElement && grid.contains(focused) && !focused.closest('[hidden]') && document.activeElement!==focused)focused.focus({preventScroll:true});
+  storePublicQuery();
   byId('results').textContent=String(count)+' / '+String(cards.length);
   byId('empty').hidden=count!==0;
 }
@@ -132,8 +167,15 @@ search.addEventListener('input',filter);sort.addEventListener('change',filter);
 selects.forEach(s=>s.addEventListener('change',filter));
 byId('reset').addEventListener('click',()=>{search.value='';selects.forEach(s=>s.value='');sort.value='name';favoritesOnly=false;syncSelection();filter();search.focus()});
 byId('favorites').addEventListener('click',()=>{favoritesOnly=!favoritesOnly;syncSelection();filter()});
+byId('copy-filters').addEventListener('click',async()=>{
+  const u=new URL(location.pathname,location.origin);u.search=publicQuery().toString();u.hash='catalogue';
+  try{await navigator.clipboard.writeText(u.href);feedback('Public search link copied (favorites excluded).','Ссылка скопирована (избранное не включено).')}catch{feedback('Copy the address from the browser; favorites are not included.','Скопируй адрес из браузера; избранное не включено.')}
+});
+byId('export-json').addEventListener('click',()=>exportVisible('json'));
+byId('export-csv').addEventListener('click',()=>exportVisible('csv'));
+window.addEventListener('popstate',()=>{restoreFilters();filter()});
 byId('clear-compare').addEventListener('click',()=>{chosen.clear();save('comparison','[]');syncSelection()});
-for(const b of document.querySelectorAll<HTMLButtonElement>('[data-save]'))b.addEventListener('click',()=>{const id=b.dataset.save!;favorites.has(id)?favorites.delete(id):favorites.add(id);save('favorites',JSON.stringify([...favorites]));syncSelection();filter()});
+for(const b of document.querySelectorAll<HTMLButtonElement>('[data-save]'))b.addEventListener('click',()=>{const id=b.dataset.save!;favorites.has(id)?favorites.delete(id):favorites.add(id);save('favorites',JSON.stringify([...favorites]));syncSelection();filter();if(favoritesOnly&&!favorites.has(id))byId('favorites').focus()});
 for(const b of document.querySelectorAll<HTMLButtonElement>('[data-compare]'))b.addEventListener('click',()=>{const id=b.dataset.compare!;if(chosen.has(id))chosen.delete(id);else if(chosen.size<4)chosen.add(id);save('comparison',JSON.stringify([...chosen]));syncSelection()});
 language();
 </script>

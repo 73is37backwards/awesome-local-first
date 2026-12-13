@@ -37,7 +37,7 @@ jobs:
       - name: Install web dependencies
         working-directory: site
         run: npm install --no-audit --no-fund
-      - name: Test local collections
+      - name: Test catalogue and local collections
         working-directory: site
         run: npm test
       - name: Build catalogue

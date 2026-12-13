@@ -1,9 +1,9 @@
-# Web catalogue v0.3.0
+# Web catalogue v0.4.0
 
 Static Astro site. The sole source of catalogue data is ../data/entries.json.
 All entries are rendered to HTML at build time; search and filters work locally
 in the browser. English/Russian and light/dark preferences are stored on device.
-No account, analytics, CDN fonts or backend. Version 0.2.0 adds static project pages, related projects, relevance and recent-activity sorting, local favorites, and shareable comparison of up to four projects. Version 0.3.0 adds content-verified PWA offline snapshots, install manifest, local collections and JSON backup/merge. Offline use requires one successful online load and the ready indicator. Browser storage eviction may remove cached pages or user data; export backups regularly. External project and evidence links still require a network. Install availability depends on the browser.
+No account, analytics, CDN fonts or backend. Version 0.2.0 adds static project pages, related projects, relevance and recent-activity sorting, local favorites, and shareable comparison of up to four projects. Version 0.3.0 adds content-verified PWA offline snapshots, install manifest, local collections and JSON backup/merge. Version 0.4.0 adds static category pages, shareable public filters, filtered JSON/CSV export and a sitemap. Favorites and collections are never included in search links; exporting filtered results is an explicit action. Offline use requires one successful online load and the ready indicator. Browser storage eviction may remove cached pages or user data; export backups regularly. External project and evidence links still require a network. Install availability depends on the browser.
 
 ## Development
 
