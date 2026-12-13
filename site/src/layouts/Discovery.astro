@@ -1,14 +1,15 @@
 ---
 import '../styles/catalogue.css';
 import OfflineStatus from '../components/OfflineStatus.astro';
-const {title,description='Discover local-first software and compare project metadata.'}=Astro.props;
+const {title,description='Discover local-first software and compare project metadata.',noindex=false}=Astro.props;
+const canonical=new URL(Astro.url.pathname,Astro.site);
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | Awesome Local-First</title><meta name="description" content={description}/><link rel="icon" href={base+'/favicon.svg'}/><link rel="manifest" href={base+'/manifest.webmanifest'}/><link rel="apple-touch-icon" href={base+'/icon-192.png'}/></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | Awesome Local-First</title><meta name="description" content={description}/><link rel="canonical" href={canonical.href}/><meta property="og:title" content={title+" | Awesome Local-First"}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical.href}/><meta property="og:type" content="website"/>{noindex&&<meta name="robots" content="noindex,follow"/>}<link rel="sitemap" href={base+"/sitemap.xml"}/><link rel="icon" href={base+'/favicon.svg'}/><link rel="manifest" href={base+'/manifest.webmanifest'}/><link rel="apple-touch-icon" href={base+'/icon-192.png'}/></head><body>
 <a class="skip" href="#content" data-en="Skip to content" data-ru="К содержанию">Skip to content</a>
-<header class="top"><div class="shell top-inner"><a class="brand" href={base+'/'}><span class="mark">◇</span> Awesome<span class="accent">Local-First</span></a><nav aria-label="Site"><a href={base+'/#catalogue'} data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={base+'/collections/'} data-en="Collections" data-ru="Коллекции">Collections</a><a href="https://github.com/Onmaynec/awesome-local-first">GitHub ↗</a></nav><div class="tools"><button id="language" type="button" aria-label="Switch language">RU</button><button id="theme" type="button" aria-label="Switch theme">☼</button></div></div></header>
+<header class="top"><div class="shell top-inner"><a class="brand" href={base+'/'}><span class="mark">◇</span> Awesome<span class="accent">Local-First</span></a><nav aria-label="Site"><a href={base+'/#catalogue'} data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+'/categories/'} data-en="Categories" data-ru="Категории">Categories</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={base+'/collections/'} data-en="Collections" data-ru="Коллекции">Collections</a><a href="https://github.com/Onmaynec/awesome-local-first">GitHub ↗</a></nav><div class="tools"><button id="language" type="button" aria-label="Switch language">RU</button><button id="theme" type="button" aria-label="Switch theme">☼</button></div></div></header>
 <main id="content" class="shell detail"><OfflineStatus/><slot/></main>
-<footer class="shell footer"><span>Awesome Local-First · v0.3.0 · CC0</span><a href={base+'/'} data-en="Back to catalogue" data-ru="Назад в каталог">Back to catalogue</a></footer>
+<footer class="shell footer"><span>Awesome Local-First · v0.4.0 · CC0</span><a href={base+'/'} data-en="Back to catalogue" data-ru="Назад в каталог">Back to catalogue</a></footer>
 <script>
 const read=(k:string)=>{try{return localStorage.getItem('alf:'+k)}catch{return null}};
 const save=(k:string,v:string)=>{try{localStorage.setItem('alf:'+k,v)}catch{}};

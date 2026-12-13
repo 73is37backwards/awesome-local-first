@@ -5,6 +5,7 @@ import struct
 import zlib
 from pathlib import Path
 from urllib.parse import quote
+from xml.etree.ElementTree import Element, SubElement, ElementTree
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
@@ -34,6 +35,14 @@ def build():
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         '<title>Offline / Нет сети</title><body><main><h1>Page unavailable offline / Страница недоступна офлайн</h1>'
         f'<p><a href="{BASE}">Open cached catalogue / Открыть каталог</a></p></main></body></html>', encoding="utf-8")
+    sitemap = Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    for page in sorted(DIST.rglob('index.html')):
+        rel = page.relative_to(DIST).parent.as_posix()
+        if rel in {'collections', 'compare'}:
+            continue
+        route = BASE if rel == '.' else BASE + quote(rel, safe='/') + '/'
+        SubElement(SubElement(sitemap, 'url'), 'loc').text = 'https://onmaynec.github.io' + route
+    ElementTree(sitemap).write(DIST / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     routes = {}
     for p in sorted(DIST.rglob("*")):
         if not p.is_file() or p.name in {"sw.js", "precache.json"}:

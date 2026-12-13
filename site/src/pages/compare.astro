@@ -4,7 +4,7 @@ import catalogue from '../../../data/entries.json';
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const entries=[...catalogue.entries].sort((a,b)=>a.name.localeCompare(b.name));
 ---
-<Discovery title="Compare projects">
+<Discovery noindex={true} title="Compare projects">
 <p class="kicker" data-en="DISCOVERY / COMPARE" data-ru="ИССЛЕДУЙ / СРАВНЕНИЕ">DISCOVERY / COMPARE</p>
 <h1 data-en="Compare projects." data-ru="Сравни проекты.">Compare projects.</h1>
 <p class="detail-description" data-en="Choose up to four projects to compare their recorded metadata. Different values are highlighted, not ranked." data-ru="Выбери до четырёх проектов для сравнения метаданных. Различающиеся значения подсвечиваются, но не оцениваются.">Choose up to four projects to compare their recorded metadata. Different values are highlighted, not ranked.</p>

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFilters,filterParams,csvCell,csvCatalogue} from '../src/lib/publish.mjs';
+const choices={category:['','db'],status:['','active'],crdt:['','yes'],license:['','MIT'],sort:['name','recent']};
+test('only validated public filter values are restored',()=>assert.deepEqual(readFilters('?q=SQLite&category=db&status=invalid&favorites=secret&sort=recent',choices),{q:'SQLite',category:'db',sort:'recent'}));
+test('sharing never exports private state or default sort',()=>assert.equal(filterParams({q:'  SQLite ',category:'db',sort:'name',favorites:'private'},choices).toString(),'q=SQLite&category=db'));
+test('search length is bounded',()=>assert.equal(readFilters('?q='+'a'.repeat(500),choices).q.length,300));
+test('CSV formula injection and quoting',()=>{assert.equal(csvCell(' =1+1'),'"\' =1+1"');assert.equal(csvCell('x,"y"'),'"x,""y"""');assert.equal(csvCell('普通'),'"普通"')});
+test('empty export preserves headers and BOM',()=>assert(csvCatalogue([],[],'en').startsWith('\uFEFF"id","name","category"')));
+test('CSV uses localized source data',()=>{const e={id:'a',name:'A',category:'db',description:{en:'English',ru:'Русский'},license:'MIT',crdt:'no',sync:{en:'None',ru:'Нет'},status:'active',url:'https://example.com',source:'https://example.com/source'};const text=csvCatalogue([e],[{id:'db',ru:'Базы'}],'ru');assert(text.includes('"Базы","Русский"'));assert(text.includes('"https://example.com/source"'))});

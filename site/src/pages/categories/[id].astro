@@ -1,0 +1,15 @@
+---
+import Discovery from '../../layouts/Discovery.astro';
+import catalogue from '../../../../data/entries.json';
+export function getStaticPaths(){return catalogue.categories.map(category=>({params:{id:category.id},props:{category}}))}
+const {category:c}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const entries=catalogue.entries.filter(e=>e.category===c.id).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+---
+<Discovery title={c.en} description={'Explore '+c.en+' in the Awesome Local-First catalogue.'}>
+<a href={base+'/categories/'} data-en="← All categories" data-ru="← Все категории">← All categories</a>
+<h1 data-en={c.en} data-ru={c.ru}>{c.en}</h1>
+<p><strong>{entries.length}</strong> <span data-en="curated entries" data-ru="записей в каталоге">curated entries</span></p>
+<div class="actions"><a class="primary" href={base+'/?category='+encodeURIComponent(c.id)+'#catalogue'} data-en="Filter and compare →" data-ru="Фильтровать и сравнить →">Filter and compare →</a></div>
+<ul class="category-list">{entries.map(e=><li><strong><a href={base+'/projects/'+e.id+'/'}>{e.name} →</a></strong><p data-en={e.description.en} data-ru={e.description.ru}>{e.description.en}</p><small>{e.license} · CRDT: {e.crdt} · {e.status}</small></li>)}</ul>
+</Discovery>

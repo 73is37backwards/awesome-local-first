@@ -1,0 +1,11 @@
+---
+import Discovery from '../../layouts/Discovery.astro';
+import catalogue from '../../../../data/entries.json';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Discovery title="Categories" description="Browse local-first software by technology category.">
+<p class="kicker" data-en="DISCOVER / CATEGORIES" data-ru="КАТАЛОГ / КАТЕГОРИИ">DISCOVER / CATEGORIES</p>
+<h1 data-en="Explore by category." data-ru="Выбери категорию.">Explore by category.</h1>
+<p class="detail-description" data-en="Find the right starting point in the local-first ecosystem." data-ru="Найди подходящую отправную точку в экосистеме local-first.">Find the right starting point in the local-first ecosystem.</p>
+<div class="category-grid">{catalogue.categories.map(c=><a class="category-tile" href={base+'/categories/'+c.id+'/'}><strong data-en={c.en} data-ru={c.ru}>{c.en}</strong><p><span>{catalogue.entries.filter(e=>e.category===c.id).length}</span> <span data-en="entries" data-ru="записей">entries</span> →</p></a>)}</div>
+</Discovery>
