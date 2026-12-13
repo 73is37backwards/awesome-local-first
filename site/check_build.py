@@ -1,0 +1,32 @@
+"""Smoke-test that the generated static catalogue includes every real entry."""
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+data = json.loads((ROOT.parent / "data/entries.json").read_text(encoding="utf-8"))
+
+class Catalogue(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.scripts = []
+        self.modules = 0
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "article" and "data-entry" in attrs:
+            self.ids.append(attrs["data-entry"])
+        if tag == "script" and attrs.get("type") == "module":
+            self.modules += 1
+            if "src" in attrs:
+                self.scripts.append(attrs["src"])
+
+parser = Catalogue()
+parser.feed((ROOT / "dist/index.html").read_text(encoding="utf-8"))
+assert sorted(parser.ids) == sorted(e["id"] for e in data["entries"]), "Missing or duplicate catalogue entries"
+assert parser.modules, "Client module missing"
+for src in parser.scripts:
+    assert src.startswith("/awesome-local-first/"), f"Incorrect asset base: {src}"
+    assert (ROOT / "dist" / src.removeprefix("/awesome-local-first/")).is_file(), f"Missing asset: {src}"
+assert (ROOT / "dist/favicon.svg").is_file()
+print(f"Verified {len(parser.ids)} generated entries and local assets")
