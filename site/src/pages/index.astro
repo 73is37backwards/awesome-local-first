@@ -1,6 +1,7 @@
 ---
 import catalogue from '../../../data/entries.json';
 import '../styles/catalogue.css';
+import OfflineStatus from '../components/OfflineStatus.astro';
 const {categories, entries} = catalogue;
 const repo = 'https://github.com/Onmaynec/awesome-local-first';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -22,15 +23,15 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 <title>Awesome Local-First — Explore the ecosystem</title>
 <link rel="canonical" href={'https://onmaynec.github.io'+base+'/'} />
 <link rel="icon" href={base+'/favicon.svg'} type="image/svg+xml" />
-</head>
+<link rel="manifest" href={base+'/manifest.webmanifest'}/><link rel="apple-touch-icon" href={base+'/icon-192.png'}/></head>
 <body>
 <a class="skip" href="#catalogue" data-en="Skip to catalogue" data-ru="К каталогу">Skip to catalogue</a>
 <header class="top"><div class="shell top-inner">
 <a class="brand" href={base+'/'}><span class="mark" aria-hidden="true">◇</span> Awesome<span class="accent">Local-First</span></a>
-<nav aria-label="Site navigation"><a href="#catalogue" data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={repo}>GitHub ↗</a></nav>
+<nav aria-label="Site navigation"><a href="#catalogue" data-en="Catalogue" data-ru="Каталог">Catalogue</a><a href={base+'/compare/'} data-en="Comparison" data-ru="Сравнение">Comparison</a><a href={base+'/collections/'} data-en="Collections" data-ru="Коллекции">Collections</a><a href={repo}>GitHub ↗</a></nav>
 <div class="tools"><button id="language" type="button" aria-label="Switch language">RU</button><button id="theme" type="button" aria-label="Switch theme">☼</button></div>
 </div></header>
-<main class="shell">
+<main class="shell"><OfflineStatus/>
 <section class="hero">
 <div class="eyebrow"><span class="dot"></span><span data-en="THE LOCAL-FIRST ECOSYSTEM" data-ru="ЭКОСИСТЕМА LOCAL-FIRST">THE LOCAL-FIRST ECOSYSTEM</span></div>
 <h1><span data-en="Your data." data-ru="Твои данные.">Your data.</span><br/><span class="accent" data-en="Your control." data-ru="Твой контроль.">Your control.</span></h1>
@@ -65,7 +66,7 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 </section>
 <aside class="note"><h2 data-en="Built for open discovery." data-ru="Открытый каталог.">Built for open discovery.</h2><p data-en="Status is a maintenance signal, not a quality rating. Sync metadata is not a guarantee of full offline operation. Every entry links to its evidence." data-ru="Статус отражает активность, а не качество. Модель синхронизации не гарантирует полноценную офлайн-работу. Каждая запись ссылается на источник.">Status is a maintenance signal, not a quality rating. Sync metadata is not a guarantee of full offline operation. Every entry links to its evidence.</p><a href={repo+'/blob/main/CONTRIBUTING.md'} data-en="How to contribute ↗" data-ru="Как помочь проекту ↗">How to contribute ↗</a></aside>
 </main>
-<footer class="shell footer"><span>Awesome Local-First · v0.2.0 · CC0</span><a href={repo}>Onmaynec / GitHub ↗</a></footer>
+<footer class="shell footer"><span>Awesome Local-First · v0.3.0 · CC0</span><a href={repo}>Onmaynec / GitHub ↗</a></footer>
 <script>
 const byId = (id:string) => document.getElementById(id)!;
 const search = byId('search') as HTMLInputElement;
