@@ -11,17 +11,20 @@ class Catalogue(HTMLParser):
         super().__init__()
         self.ids = []
         self.scripts = []
+        self.modules = 0
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "article" and "data-entry" in attrs:
             self.ids.append(attrs["data-entry"])
-        if tag == "script" and "src" in attrs:
-            self.scripts.append(attrs["src"])
+        if tag == "script" and attrs.get("type") == "module":
+            self.modules += 1
+            if "src" in attrs:
+                self.scripts.append(attrs["src"])
 
 parser = Catalogue()
 parser.feed((ROOT / "dist/index.html").read_text(encoding="utf-8"))
 assert sorted(parser.ids) == sorted(e["id"] for e in data["entries"]), "Missing or duplicate catalogue entries"
-assert parser.scripts, "Client script missing"
+assert parser.modules, "Client module missing"
 for src in parser.scripts:
     assert src.startswith("/awesome-local-first/"), f"Incorrect asset base: {src}"
     assert (ROOT / "dist" / src.removeprefix("/awesome-local-first/")).is_file(), f"Missing asset: {src}"
