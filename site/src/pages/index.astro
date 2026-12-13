@@ -44,7 +44,7 @@ const safe = (url:string) => {try {const u=new URL(url);return ['http:','https:'
 <div class="section-head"><div><p class="kicker" data-en="DISCOVER" data-ru="ИССЛЕДУЙ">DISCOVER</p><h2 data-en="Explore the catalogue" data-ru="Каталог технологий">Explore the catalogue</h2></div><span id="results" aria-live="polite">{entries.length} / {entries.length}</span></div>
 <div class="category-shortcuts"><a href={base+'/categories/'} class="secondary" data-en="Browse all categories →" data-ru="Все категории →">Browse all categories →</a>{categories.map(c=><a href={base+'/categories/'+c.id+'/'}><span data-en={c.en} data-ru={c.ru}>{c.en}</span> <small>{entries.filter(e=>e.category===c.id).length}</small></a>)}</div>
 <div class="filters" role="search">
-<label class="search"><span data-en="Search" data-ru="Поиск">Search</span><input id="search" type="search" placeholder="Name, description, technology…" autocomplete="off"/></label>
+<label class="search"><span data-en="Search" data-ru="Поиск">Search</span><input id="search" type="search" maxlength="300" placeholder="Name, description, technology…" autocomplete="off"/></label>
 <label><span data-en="Category" data-ru="Категория">Category</span><select id="category"><option value="" data-en="All categories" data-ru="Все категории">All categories</option>{categories.map(c=><option value={c.id} data-en={c.en} data-ru={c.ru}>{c.en}</option>)}</select></label>
 <label><span data-en="Status" data-ru="Статус">Status</span><select id="status"><option value="" data-en="All statuses" data-ru="Все статусы">All statuses</option>{statuses.map(s=><option value={s} data-en={s} data-ru={statusLabels[s]||s}>{s}</option>)}</select></label>
 <label><span>CRDT</span><select id="crdt"><option value="" data-en="Any" data-ru="Любой">Any</option>{Object.entries(crdtLabels).map(([k,v])=><option value={k} data-en={k} data-ru={v}>{k}</option>)}</select></label>
@@ -129,11 +129,10 @@ function filter(){
     const match=tokens.every(w=>normalize(card.dataset.search||'').includes(w))&&selects.every(s=>!s.value||card.dataset[s.id]===s.value)&&(!favoritesOnly||favorites.has(card.dataset.entry!));
     card.hidden=!match;if(match)count++;
   }
-  // Reorder only when necessary; keep focused controls in their existing DOM nodes.
+  const focused=document.activeElement;
   for(let i=0;i<ordered.length;i++){if(grid.children[i]!==ordered[i])grid.insertBefore(ordered[i],grid.children[i]||null);}
+  if(focused instanceof HTMLElement && grid.contains(focused) && !focused.closest('[hidden]') && document.activeElement!==focused)focused.focus({preventScroll:true});
   storePublicQuery();
-  {
-  }
   byId('results').textContent=String(count)+' / '+String(cards.length);
   byId('empty').hidden=count!==0;
 }
