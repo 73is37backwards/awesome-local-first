@@ -1,0 +1,22 @@
+---
+import Discovery from '../../layouts/Discovery.astro';
+import catalogue from '../../../../data/entries.json';
+export function getStaticPaths(){return catalogue.entries.map(entry=>({params:{id:entry.id},props:{entry}}))}
+const {entry:e}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const cat=catalogue.categories.find(c=>c.id===e.category);
+const related=catalogue.entries.filter(x=>x.category===e.category&&x.id!==e.id).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,6);
+const safe=(v:string)=>{try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:undefined}catch{return undefined}};
+const status:Record<string,string>={active:'Активный',beta:'Бета',stale:'Нет активности',archived:'Архивный',dead:'Недоступен'};
+const crdt:Record<string,string>={yes:'Да',no:'Нет',optional:'Опционально',unknown:'Неизвестно','n/a':'Неприменимо'};
+const pushed=('github' in e&&e.github?.pushed_at)?e.github.pushed_at.slice(0,10):null;
+---
+<Discovery title={e.name} description={e.description.en}>
+<a href={base+'/#catalogue'} data-en="← Catalogue" data-ru="← Каталог">← Catalogue</a>
+<p class="kicker" data-en={cat?.en} data-ru={cat?.ru}>{cat?.en}</p>
+<h1>{e.name}</h1><p class="detail-description" data-en={e.description.en} data-ru={e.description.ru}>{e.description.en}</p>
+<div class="actions"><a class="primary" href={safe(e.url)} data-en="Open project ↗" data-ru="Открыть проект ↗">Open project ↗</a><a class="secondary" href={safe(e.source)} data-en="Evidence ↗" data-ru="Источник ↗">Evidence ↗</a><a class="secondary" href={base+'/compare/?ids='+encodeURIComponent(e.id)} data-en="Compare →" data-ru="Сравнить →">Compare →</a></div>
+<dl class="detail-grid"><div><dt data-en="Status" data-ru="Статус">Status</dt><dd data-en={e.status} data-ru={status[e.status]||e.status}>{e.status}</dd></div><div><dt>CRDT</dt><dd data-en={e.crdt} data-ru={crdt[e.crdt]||e.crdt}>{e.crdt}</dd></div><div><dt data-en="License" data-ru="Лицензия">License</dt><dd>{e.license}</dd></div><div><dt data-en="Synchronization" data-ru="Синхронизация">Synchronization</dt><dd data-en={e.sync.en} data-ru={e.sync.ru}>{e.sync.en}</dd></div><div><dt data-en="Last recorded GitHub push" data-ru="Последний зафиксированный push">Last recorded GitHub push</dt><dd>{pushed||<span data-en="Unknown" data-ru="Неизвестно">Unknown</span>}</dd></div><div><dt data-en="Lifecycle stage" data-ru="Стадия развития">Lifecycle stage</dt><dd data-en={e.stage} data-ru={status[e.stage]||e.stage}>{e.stage}</dd></div></dl>
+<aside class="note"><p data-en="Metadata is a catalogue snapshot, not a live project health score. Sync does not guarantee offline operation; consult the upstream evidence." data-ru="Метаданные — снимок каталога, а не текущая оценка качества. Синхронизация не гарантирует офлайн-работу; сверяйтесь с источником.">Metadata is a catalogue snapshot, not a live project health score. Sync does not guarantee offline operation; consult the upstream evidence.</p></aside>
+{related.length>0&&<section class="related"><h2 data-en="More in this category" data-ru="Другие проекты категории">More in this category</h2><ul>{related.map(x=><li><a href={base+'/projects/'+x.id+'/'}>{x.name} →</a></li>)}</ul></section>}
+</Discovery>

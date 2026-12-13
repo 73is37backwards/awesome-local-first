@@ -1,0 +1,58 @@
+---
+import Discovery from '../layouts/Discovery.astro';
+import catalogue from '../../../data/entries.json';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const entries=[...catalogue.entries].sort((a,b)=>a.name.localeCompare(b.name));
+---
+<Discovery title="Compare projects">
+<p class="kicker" data-en="DISCOVERY / COMPARE" data-ru="ИССЛЕДУЙ / СРАВНЕНИЕ">DISCOVERY / COMPARE</p>
+<h1 data-en="Compare projects." data-ru="Сравни проекты.">Compare projects.</h1>
+<p class="detail-description" data-en="Choose up to four projects to compare their recorded metadata. Different values are highlighted, not ranked." data-ru="Выбери до четырёх проектов для сравнения метаданных. Различающиеся значения подсвечиваются, но не оцениваются.">Choose up to four projects to compare their recorded metadata. Different values are highlighted, not ranked.</p>
+<div class="compare-picker">{[1,2,3,4].map(i=><label><span data-en={'Project '+i} data-ru={'Проект '+i}>Project {i}</span><select class="compare-select"><option value="" data-en="Select project" data-ru="Выбрать проект">Select project</option>{entries.map(e=><option value={e.id}>{e.name}</option>)}</select></label>)}</div>
+<div class="discovery-tools"><button id="copy-link" type="button" data-en="Copy comparison link" data-ru="Копировать ссылку">Copy comparison link</button><button id="clear" type="button" data-en="Clear" data-ru="Очистить">Clear</button><span id="feedback" role="status"></span></div>
+<p id="compare-empty" data-en="Select at least two projects for a meaningful comparison." data-ru="Для полноценного сравнения выбери хотя бы два проекта.">Select at least two projects for a meaningful comparison.</p>
+<div id="table-wrap" class="table-scroll" tabindex="0" aria-label="Comparison table" hidden><table class="compare-table" id="table"></table></div>
+<noscript><p>JavaScript is required for interactive comparison. <a href={base+'/'}>Browse the catalogue</a>.</p></noscript>
+<p class="compare-hint" data-en="Status is not a quality rating. Unknown and not-applicable values are kept distinct. License scope and offline behaviour should be verified with upstream evidence." data-ru="Статус не является оценкой качества. Неизвестные и неприменимые значения различаются. Проверяйте лицензии и офлайн-возможности по первоисточникам.">Status is not a quality rating. Unknown and not-applicable values are kept distinct. License scope and offline behaviour should be verified with upstream evidence.</p>
+<script>
+import catalogue from '../../../data/entries.json';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const byId=(id:string)=>document.getElementById(id)!;
+const selects=[...document.querySelectorAll<HTMLSelectElement>('.compare-select')];
+const entries=new Map(catalogue.entries.map(e=>[e.id,e]));
+function read(){try{const raw=JSON.parse(localStorage.getItem('alf:comparison')||'[]');return Array.isArray(raw)?raw:[]}catch{return []}}
+function chosen(){return [...new Set(selects.map(s=>s.value).filter(v=>entries.has(v)))]}
+const initial=new URL(location.href).searchParams;
+const requested=initial.has('ids')?(initial.get('ids')||'').split(','):read();
+[...new Set<string>(requested.filter((v:unknown)=>typeof v==='string'&&entries.has(v)))].slice(0,4).forEach((id,i)=>selects[i].value=id);
+const crdtRu:Record<string,string>={yes:'Да',no:'Нет',optional:'Опционально',unknown:'Неизвестно','n/a':'Неприменимо'};
+const statusRu:Record<string,string>={active:'Активный',beta:'Бета',stale:'Нет активности',archived:'Архивный',dead:'Недоступен'};
+function node(tag:string,text?:string){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+function anchor(label:string,href:string){const a=node('a',label) as HTMLAnchorElement;try{const u=new URL(href,location.href);if(['http:','https:'].includes(u.protocol))a.href=u.href}catch{}return a}
+function render(){
+ const lang=document.documentElement.lang==='ru'?'ru':'en',ru=lang==='ru',ids=chosen(),rows=ids.map(id=>entries.get(id)!);
+ for(const s of selects)for(const o of s.options)o.disabled=!!o.value&&o.value!==s.value&&ids.includes(o.value);
+ byId('compare-empty').hidden=ids.length>=2;byId('table-wrap').hidden=!ids.length;
+ const table=byId('table');table.replaceChildren();
+ const head=node('thead'),hr=node('tr'),label=node('th',ru?'Параметр':'Property');label.scope='col';hr.append(label);
+ for(const e of rows){const th=node('th');th.scope='col';th.append(anchor(e.name,base+'/projects/'+e.id+'/'));hr.append(th)}head.append(hr);table.append(head);
+ const body=node('tbody');
+ const fields:[string,(e:typeof rows[number])=>string][]=[
+ [ru?'Категория':'Category',e=>catalogue.categories.find(c=>c.id===e.category)?.[lang]||e.category],
+ [ru?'Описание':'Description',e=>e.description[lang]],
+ [ru?'Статус':'Status',e=>ru?statusRu[e.status]||e.status:e.status],
+ ['CRDT',e=>ru?crdtRu[e.crdt]||e.crdt:e.crdt],
+ [ru?'Синхронизация':'Sync',e=>e.sync[lang]],
+ [ru?'Лицензия':'License',e=>e.license],
+ [ru?'Последний push':'Last recorded push',e=>('github' in e&&e.github?.pushed_at)?e.github.pushed_at.slice(0,10):(ru?'Неизвестно':'Unknown')]
+ ];
+ for(const [label,get] of fields){const tr=node('tr'),th=node('th',label);th.scope='row';tr.append(th);const vals=rows.map(get);if(new Set(vals).size>1)tr.classList.add('different');for(const val of vals)tr.append(node('td',val));body.append(tr)}
+ const evidence=node('tr'),eh=node('th',ru?'Источник':'Evidence');eh.scope='row';evidence.append(eh);for(const e of rows){const td=node('td');td.append(anchor(ru?'Источник ↗':'Source ↗',e.source));evidence.append(td)}body.append(evidence);table.append(body);
+}
+function sync(){const ids=chosen();try{localStorage.setItem('alf:comparison',JSON.stringify(ids))}catch{}const u=new URL(location.href);u.searchParams.set('ids',ids.join(','));try{history.replaceState(null,'',u)}catch{}render()}
+selects.forEach(s=>s.addEventListener('change',sync));
+byId('clear').addEventListener('click',()=>{selects.forEach(s=>s.value='');sync()});
+byId('copy-link').addEventListener('click',async()=>{const ru=document.documentElement.lang==='ru';try{await navigator.clipboard.writeText(location.href);byId('feedback').textContent=ru?'Ссылка скопирована':'Link copied'}catch{byId('feedback').textContent=ru?'Скопируйте адрес из браузера':'Copy the URL from your browser'}});
+document.addEventListener('alf:language',render);sync();
+</script>
+</Discovery>
