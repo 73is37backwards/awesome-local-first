@@ -1998,6 +1998,26 @@
       "link_state": "ok"
     },
     {
+      "id": "planispan",
+      "name": "Planispan",
+      "category": "applications",
+      "url": "https://github.com/planispan/planispan",
+      "repo": "planispan/planispan",
+      "description": {
+        "en": "Measure PDF plans and export quantity takeoffs offline. Projects are saved locally in the browser or desktop app.",
+        "ru": "Обмер чертежей в PDF и экспорт ведомостей объёмов работ без подключения к сети. Проекты хранятся локально в браузере или настольном приложении."
+      },
+      "crdt": "no",
+      "sync": {
+        "en": "No server sync. Transfer project files manually.",
+        "ru": "Без синхронизации с сервером. Файлы проектов переносятся вручную."
+      },
+      "license": "MIT",
+      "stage": "active",
+      "status": "active",
+      "source": "https://github.com/planispan/planispan#readme"
+    },
+    {
       "id": "localsend",
       "name": "LocalSend",
       "category": "p2p-networking",
